@@ -39,7 +39,16 @@ test_data <- heart_data[-train_index,]
 table(train_data$target)
 
 # Step3: 10-Fold Cross-Validation for Tuning CP ----
+cv_settings <- trainControl(method = "cv", number = 10)
 
+tuned_tree <- train(
+  target ~ .,
+  data = train_data
+  method = "rpart",
+  trControl = cv_settings,
+  tuneLength = 10
+)  
 
+plot(tuned_tree, main = "Cross-Validation Accuracy vs. Complexity Parameter (CP)")
 # Step4: Unseen Predictions and Matrix Table Evaluation ----
 
