@@ -46,7 +46,7 @@ cv_settings <- trainControl(method = "cv", number = 10)
 # Search across 10 candidate Complexity Parameter (CP) values to prevent overfitting
 tuned_tree <- train(
   target ~ .,
-  data = train_data
+  data = train_data,
   method = "rpart",
   trControl = cv_settings,
   tuneLength = 10
@@ -54,5 +54,6 @@ tuned_tree <- train(
 
 # Render optimization curve comparing cross-validation accuracy against CP values
 plot(tuned_tree, main = "Group Project: Cross-Validation Accuracy vs. Complexity Parameter (CP)")
+
 # Step4: Unseen Predictions and Matrix Table Evaluation ----
 
