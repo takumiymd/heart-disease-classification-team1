@@ -57,3 +57,19 @@ plot(tuned_tree, main = "Group Project: Cross-Validation Accuracy vs. Complexity
 
 # Step4: Unseen Predictions and Matrix Table Evaluation ----
 
+# Predict outcomes on independent test data
+predictions <- predict(tuned_tree, newdata = test_data)
+
+# Create a baseline confusion matrix table
+confusion_table <- table(Actual = test_data$target, Predicted = predictions)
+
+print("--- Test Set Confusion Matrix Table ---")
+print(confusion_table)
+
+# Calculate final test accuracy rate from the table metrics
+correct_counts <- sum(diag(confusion_table)) # Adds top-left and bottom-right correct boxes
+total_counts <- sum(confusion_table)         # Adds all four boxes together
+test_accuracy <- correct_counts / total_counts
+
+cat("\nFinal Calculated Test Accuracy Rate:", round(test_accuracy * 100, 2), "%\n")
+
