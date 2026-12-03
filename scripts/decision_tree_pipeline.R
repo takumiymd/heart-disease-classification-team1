@@ -73,3 +73,13 @@ test_accuracy <- correct_counts / total_counts
 
 cat("\nFinal Calculated Test Accuracy Rate:", round(test_accuracy * 100, 2), "%\n")
 
+# Sensitivity: proportion of actual Disease cases correctly identified
+sensitivity <- confusion_table["Disease", "Disease"] /
+  sum(confusion_table["Disease", ])
+
+# Specificity: proportion of actual No_Disease cases correctly identified
+specificity <- confusion_table["No_Disease", "No_Disease"] /
+  sum(confusion_table["No_Disease", ])
+
+cat("Test sensitivity:", round(sensitivity * 100, 2), "%\n")
+cat("Test specificity:", round(specificity * 100, 2), "%\n")
