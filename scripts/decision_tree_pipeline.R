@@ -12,7 +12,7 @@ library(rpart)
 library(rpart.plot)
 # Step1: Load and clean Clinical Health Data ----
 
-heart_url <- "https://raw.githubusercontent.com/takumiymd/heart-disease-classification-team1/refs/heads/main/heart.csv"
+heart_url <- "https://raw.githubusercontent.com/takumiymd/heart-disease-classification-team1/refs/heads/main/data/heart.csv"
 
 heart_data <- read.csv(heart_url)
 

@@ -1,7 +1,7 @@
 ---
 title: "STAT 1100 Group Project"
 author: "Team 1"
-output: word_document
+output: pdf_document
 ---
 
 
@@ -25,7 +25,7 @@ library(rpart.plot)
 
 # Step1: Load and clean Clinical Health Data ----
 
-heart_data <- read.csv("heart_original.csv")
+heart_data <- read.csv("../data/heart_original.csv")
 
 #Convert the numerical target to a descriptive category factor
 
@@ -118,4 +118,4 @@ Cross-validation accuracy peaked at about 85% when the complexity parameter was 
 
 ## Test Set Performance Evaluation
 
-The model correctly classified 43 of 59 test cases (72.88% accuracy). It identified 28 of 32 patients with heart disease (87.50% sensitivity) and 15 of 27 patients without heart disease (55.56% specificity).
+The model correctly classified 43 of 59 test cases (72.88% accuracy). It identified 28 of 32 patients with heart disease (87.50% sensitivity) and 15 of 27 patients without heart disease (55.56% specificity). In terms of clinical interpretation, catching most heart disease cases with only 4 missed (87.50% sensitivity) helps avoid missing patients who need treatment, and the 55.56% specificity means 12 healthy patients were predicted to have disease and would need extra checkups.
