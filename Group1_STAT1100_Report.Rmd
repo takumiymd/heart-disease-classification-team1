@@ -1,0 +1,121 @@
+---
+title: "STAT 1100 Group Project"
+author: "Team 1"
+output: word_document
+---
+
+
+## Team Roster and Repository
+
+| Full Name     | Student ID | GitHub Username  |
+|---------------|------------|------------------|
+| Zeyi Liu      | 100451087  | zeyiliu45-bot    |
+| Edward Lei    | 100463181  | Personexecutable |
+| Takumi Yamada | 100426486  | takumiymd        |
+| Sai Pasupuleti | 100459267 | kjv-skp          |
+
+[Team 1 GitHub Repository](https://github.com/takumiymd/heart-disease-classification-team1)
+
+```{r}
+# Required Packages ----
+
+library(caret)
+library(rpart)
+library(rpart.plot)
+
+# Step1: Load and clean Clinical Health Data ----
+
+heart_data <- read.csv("heart_original.csv")
+
+#Convert the numerical target to a descriptive category factor
+
+heart_data$target <- factor(heart_data$target,
+                            levels =c(0, 1),
+                            labels = c("No_Disease", "Disease"))
+
+
+# Count rows before removing duplicates
+nrow(heart_data)
+
+# Remove duplicate rows and count the remaining records
+heart_data <- unique(heart_data)
+nrow(heart_data)
+
+# Count records in each target class after cleaning
+table(heart_data$target)
+
+
+
+
+# Step2: Balanced 80/20 Data Partitioning ----
+
+set.seed(123)
+
+train_index <- createDataPartition(heart_data$target,p=0.80,list=FALSE)
+
+train_data <- heart_data[train_index,]
+
+test_data <- heart_data[-train_index,]
+
+table(train_data$target)
+
+# Step3: 10-Fold Cross-Validation for Tuning CP ----
+
+# Use each of the 10 folds once for validation and the other nine for training
+cv_settings <- trainControl(method = "cv", number = 10)
+
+# Search across 10 candidate Complexity Parameter (CP) values to prevent overfitting
+tuned_tree <- train(
+  target ~ .,
+  data = train_data,
+  method = "rpart",
+  trControl = cv_settings,
+  tuneLength = 10
+)  
+
+# Render optimization curve comparing cross-validation accuracy against CP values
+plot(tuned_tree, main = "Cross-Validation Accuracy vs. CP")
+
+# Plot the final tuned decision tree
+rpart.plot(tuned_tree$finalModel)
+
+# Step4: Unseen Predictions and Matrix Table Evaluation ----
+
+# Predict outcomes on independent test data
+predictions <- predict(tuned_tree, newdata = test_data)
+
+# Create a baseline confusion matrix table
+confusion_table <- table(Actual = test_data$target, Predicted = predictions)
+
+print("--- Test Set Confusion Matrix Table ---")
+print(confusion_table)
+
+# Calculate final test accuracy rate from the table metrics
+correct_counts <- sum(diag(confusion_table)) # Adds top-left and bottom-right correct boxes
+total_counts <- sum(confusion_table)         # Adds all four boxes together
+test_accuracy <- correct_counts / total_counts
+
+cat("\nFinal Calculated Test Accuracy Rate:", round(test_accuracy * 100, 2), "%\n")
+
+# Sensitivity: proportion of actual Disease cases correctly identified
+sensitivity <- confusion_table["Disease", "Disease"] /
+  sum(confusion_table["Disease", ])
+
+# Specificity: proportion of actual No_Disease cases correctly identified
+specificity <- confusion_table["No_Disease", "No_Disease"] /
+  sum(confusion_table["No_Disease", ])
+
+cat("Test sensitivity:", round(sensitivity * 100, 2), "%\n")
+cat("Test specificity:", round(specificity * 100, 2), "%\n")
+```
+## Data Cleaning Summary
+
+The original dataset contained 1,025 records. After removing 723 duplicate rows, 302 records remained, including 138 labeled No_Disease and 164 labeled Disease.
+
+## Tuning and Tree Visualizations
+
+Cross-validation accuracy peaked at about 85% when the complexity parameter was around 0.06. The tree first split on chest pain type (cp). It predicted Disease when cp was 1 or higher. When cp was below 1, the tree used ca and then, in one branch, thal to make its prediction.
+
+## Test Set Performance Evaluation
+
+The model correctly classified 43 of 59 test cases (72.88% accuracy). It identified 28 of 32 patients with heart disease (87.50% sensitivity) and 15 of 27 patients without heart disease (55.56% specificity).
