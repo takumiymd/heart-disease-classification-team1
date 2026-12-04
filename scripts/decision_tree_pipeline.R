@@ -18,6 +18,8 @@ heart_data <- read.csv(heart_url)
 
 #Convert the numerical target to a descriptive category factor
 
+write.csv(heart_data, "heart_original.csv", row.names = FALSE)
+
 heart_data$target <- factor(heart_data$target,
                             levels =c(0, 1),
                             labels = c("No_Disease", "Disease"))
@@ -25,6 +27,7 @@ heart_data$target <- factor(heart_data$target,
 #removing duplicates
 
 heart_data <- unique(heart_data)
+write.csv(heart_data, "heart_cleaned.csv", row.names = FALSE)
 
 # Step2: Balanced 80/20 Data Partitioning ----
 
@@ -37,6 +40,9 @@ train_data <- heart_data[train_index,]
 test_data <- heart_data[-train_index,]
 
 table(train_data$target)
+
+write.csv(train_data, "train_data.csv", row.names = FALSE)
+write.csv(test_data, "test_data.csv", row.names = FALSE)
 
 # Step3: 10-Fold Cross-Validation for Tuning CP ----
 
